@@ -1,7 +1,4 @@
 Regalo para Yu
 
 Lista de pendientes:
-- Arreglar transición abrir/cerrar libro.
-- Preparación del libro.
-    - Preparar páginas.
-- IMPORTANTE: Sacar info a Yu, colores favoritos, estilos...
+- Modificar lógica añadir texto bonito bien, evitar la duplicidad de código y meter el texto

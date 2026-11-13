@@ -39,7 +39,7 @@
             <button id="btn-soplar">Apagar velas y abrir regalo</button>
         </section>
 
-        <!-- Hito 3: Libro Antiguo con Rosas en Imagen Real -->
+        <!-- Hito 3: Libro Antiguo Interactivo 3D con Rosas Decorativas -->
         <section id="seccion-libro" class="hidden">
             <div class="escena-libro">
                 
@@ -49,39 +49,105 @@
                 <!-- Rosa Derecha en Imagen (reflejada para mantener la simetría de la X) -->
                 <Image src="img/rosa.png" alt="Rosa en acuarela rosa pastel elegante" class="rosa-cruzada rosa-der" />
 
-                <!-- PORTADA CERRADA -->
-                <div id="portada-libro" class="portada-cerrada" title="Haz clic para abrir el libro">
-                    <div class="lomo-relieve">
-                        <div class="nervio-lomo"></div><div class="nervio-lomo"></div><div class="nervio-lomo"></div><div class="nervio-lomo"></div>
-                    </div>
-                    <div class="marco-dorado-exterior">
-                        <div class="marco-dorado-interior">
-                            <svg class="ornamento-esquina tl" viewBox="0 0 60 60"><path d="M2 58 V15 Q2 2 15 2 H58 M10 45 V18 Q10 10 18 10 H45 M2 25 Q18 25 25 2 M15 15 L28 28" stroke="#eab308" stroke-width="2.5" fill="none"/><circle cx="28" cy="28" r="3" fill="#fde047"/></svg>
-                            <svg class="ornamento-esquina tr" viewBox="0 0 60 60"><path d="M2 58 V15 Q2 2 15 2 H58 M10 45 V18 Q10 10 18 10 H45 M2 25 Q18 25 25 2 M15 15 L28 28" stroke="#eab308" stroke-width="2.5" fill="none"/><circle cx="28" cy="28" r="3" fill="#fde047"/></svg>
-                            <svg class="ornamento-esquina bl" viewBox="0 0 60 60"><path d="M2 58 V15 Q2 2 15 2 H58 M10 45 V18 Q10 10 18 10 H45 M2 25 Q18 25 25 2 M15 15 L28 28" stroke="#eab308" stroke-width="2.5" fill="none"/><circle cx="28" cy="28" r="3" fill="#fde047"/></svg>
-                            <svg class="ornamento-esquina br" viewBox="0 0 60 60"><path d="M2 58 V15 Q2 2 15 2 H58 M10 45 V18 Q10 10 18 10 H45 M2 25 Q18 25 25 2 M15 15 L28 28" stroke="#eab308" stroke-width="2.5" fill="none"/><circle cx="28" cy="28" r="3" fill="#fde047"/></svg>
 
-                            <div class="contenido-portada">
-                                <span class="subtitulo-oro">Edición Especial</span>
-                                <h2 class="titulo-portada">Lo extraordinario de tenerte</h2>
-                                <div class="separador-oro">✦ ❖ ✦</div>
-                                <p class="dedicatoria-portada">Todas las formas en las que haces bonito el mundo</p>
+                <div id="libro-3d" class="libro-3d">
+                    
+                    <!-- HOJA 1: Portada Exterior (Frente) y Página 1 Prólogo (Atrás) -->
+                    <div class="hoja" id="hoja-1">
+                        <div class="cara frente portada-frente" title="Haz clic para abrir el libro">
+                            <div class="lomo-relieve">
+                                <div class="nervio-lomo"></div>
+                                <div class="nervio-lomo"></div>
+                                <div class="nervio-lomo"></div>
+                                <div class="nervio-lomo"></div>
+                            </div>
+                            <div class="marco-dorado-exterior">
+                                <div class="marco-dorado-interior">
+                                    <svg class="ornamento-esquina tl" viewBox="0 0 60 60"><path d="M2 58 V15 Q2 2 15 2 H58 M10 45 V18 Q10 10 18 10 H45 M2 25 Q18 25 25 2 M15 15 L28 28" stroke="#eab308" stroke-width="2.5" fill="none"/><circle cx="28" cy="28" r="3" fill="#fde047"/></svg>
+                                    <svg class="ornamento-esquina tr" viewBox="0 0 60 60"><path d="M2 58 V15 Q2 2 15 2 H58 M10 45 V18 Q10 10 18 10 H45 M2 25 Q18 25 25 2 M15 15 L28 28" stroke="#eab308" stroke-width="2.5" fill="none"/><circle cx="28" cy="28" r="3" fill="#fde047"/></svg>
+                                    <svg class="ornamento-esquina bl" viewBox="0 0 60 60"><path d="M2 58 V15 Q2 2 15 2 H58 M10 45 V18 Q10 10 18 10 H45 M2 25 Q18 25 25 2 M15 15 L28 28" stroke="#eab308" stroke-width="2.5" fill="none"/><circle cx="28" cy="28" r="3" fill="#fde047"/></svg>
+                                    <svg class="ornamento-esquina br" viewBox="0 0 60 60"><path d="M2 58 V15 Q2 2 15 2 H58 M10 45 V18 Q10 10 18 10 H45 M2 25 Q18 25 25 2 M15 15 L28 28" stroke="#eab308" stroke-width="2.5" fill="none"/><circle cx="28" cy="28" r="3" fill="#fde047"/></svg>
+
+                                    <div class="contenido-portada">
+                                        <span class="subtitulo-oro">Edición Especial</span>
+                                        <h2 class="titulo-portada">Lo extraordinario de tenerte</h2>
+                                        <div class="separador-oro">✦ ❖ ✦</div>
+                                        <p class="dedicatoria-portada">Todas las formas en las que haces más bonito el mundo</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cara atras pagina-izq">
+                            <div class="contenido-pagina">
+                                <h2>Prólogo</h2>
+                                <p>Hay personas que simplemente llegan y convierten los días grises en momentos llenos de luz y alegría.</p>
+                            </div>
+                            <div class="numero-pagina">1</div>
+                        </div>
+                    </div>
+
+                    <!-- HOJA 2: Página 2 Índice (Frente) y Página 3 Capítulo I (Atrás) -->
+                    <div class="hoja" id="hoja-2">
+                        <div class="cara frente pagina-der">
+                            <div class="contenido-pagina">
+                                <h2>Índice</h2>
+                                <p>Este pequeño espacio reúne algunas de las razones por las que tu presencia hace que todo sea mejor.</p>
+                            </div>
+                            <div class="numero-pagina">2</div>
+                        </div>
+
+                        <div class="cara atras pagina-izq">
+                            <div class="contenido-pagina">
+                                <h2>Capítulo I</h2>
+                                <p>Tu sonrisa tiene el poder de cambiar el ambiente y contagiar una paz que pocos transmiten.</p>
+                            </div>
+                            <div class="numero-pagina">3</div>
+                        </div>
+                    </div>
+
+                    <!-- HOJA 3: Página 4 Capítulo II (Frente) y Página 5 Epílogo (Atrás) -->
+                    <div class="hoja" id="hoja-3">
+                        <div class="cara frente pagina-der">
+                            <div class="contenido-pagina">
+                                <h2>Capítulo II</h2>
+                                <p>Cada pequeña charla, cada risa compartida y cada detalle tuyo se quedan grabados para siempre.</p>
+                            </div>
+                            <div class="numero-pagina">4</div>
+                        </div>
+
+                        <div class="cara atras pagina-izq">
+                            <div class="contenido-pagina">
+                                <h2>Epílogo</h2>
+                                <p>Gracias por ser esa persona incondicional, auténtica y maravillosa que ilumina la vida de quienes te rodeamos.</p>
+                            </div>
+                            <div class="numero-pagina">5</div>
+                        </div>
+                    </div>
+
+                    <!-- HOJA 4: Página 6 Dedicatoria Final (Frente) y Contraportada Exterior (Atrás) -->
+                    <div class="hoja" id="hoja-4">
+                        <div class="cara frente pagina-der">
+                            <div class="contenido-pagina">
+                                <h2>Feliz Cumpleaños Yuu</h2>
+                                <p><strong>¡Que este nuevo año te devuelva todo el amor y la felicidad que das! 🎂✨</strong></p>
+                            </div>
+                            <div class="numero-pagina">6</div>
+                        </div>
+
+                        <div class="cara atras contraportada-atras">
+                            <div class="marco-dorado-exterior">
+                                <div class="marco-dorado-interior">
+                                    <div class="contenido-portada">
+                                        <span class="subtitulo-oro">¿Fin?</span>
+                                        <div class="separador-oro">✦ ❖ ✦</div>
+                                        <p class="dedicatoria-portada">No, simplemente es la continuación de una historia que todavía nos queda toda una vida por escribir</p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- LIBRO ABIERTO (Doble Página) -->
-                <div id="interior-libro" class="cubierta-abierta hidden">
-                    <div class="pagina-izquierda">
-                        <div class="contenido-pagina" id="contenido-izq"></div>
-                        <div class="numero-pagina" id="num-izq">1</div>
-                    </div>
-                    <div class="pliegue-central"></div>
-                    <div class="pagina-derecha">
-                        <div class="contenido-pagina" id="contenido-der"></div>
-                        <div class="numero-pagina" id="num-der">2</div>
-                    </div>
                 </div>
             </div>
             

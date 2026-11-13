@@ -1,24 +1,7 @@
 const coloresFiesta = ['#f43f5e', '#5b9bd5', '#fef08a', '#a855f7', '#34d399'];
 
-// ==========================================
-// CONTENIDO DEL LIBRO (Organizado por parejas de páginas)
-// ==========================================
-const paginasLibro = [
-    {
-        izq: `<h2>Prólogo</h2><p>Hoy es un día muy especial y quería prepararte algo único, hecho con todo el cariño del mundo solo para ti.</p>`,
-        der: `<h2>Índice</h2><p>Pasa las páginas para descubrir los recuerdos, dedicatorias y sorpresas que he guardado para esta fecha.</p>`
-    },
-    {
-        izq: `<h2>Capítulo I</h2><p>Aquí puedes escribir vuestros mejores recuerdos juntos, aquellas anécdotas que siempre os hacen reír.</p>`,
-        der: `<h2>Capítulo II</h2><p>Cada momento compartido se convierte en un tesoro. Gracias por estar siempre en las buenas y en las malas.</p>`
-    },
-    {
-        izq: `<h2>Epílogo</h2><p>Que este nuevo año de vida te traiga toda la felicidad, salud y éxitos que te mereces.</p>`,
-        der: `<h2>Feliz Cumpleaños</h2><p><strong>¡Disfruta de tu gran día al máximo! 🎂✨</strong></p>`
-    }
-];
-
-let parejaActual = 0;
+let hojaActual = 0;
+const totalHojas = 4;
 
 function dispararDesdeElemento(elemento, angulo) {
     if (typeof confetti !== 'function') return;
@@ -46,60 +29,50 @@ function disparoDoble() {
     }
 }
 
-function renderizarParejaPaginas() {
-    const contenidoIzq = document.getElementById('contenido-izq');
-    const contenidoDer = document.getElementById('contenido-der');
-    const numIzq = document.getElementById('num-izq');
-    const numDer = document.getElementById('num-der');
+function actualizarLibro3D() {
+    const libro = document.getElementById('libro-3d');
+    const ctrlPortada = document.getElementById('controles-portada');
+    const ctrlPaginas = document.getElementById('controles-paginas');
     const btnPrev = document.getElementById('btn-prev');
     const btnNext = document.getElementById('btn-next');
 
-    const actual = paginasLibro[parejaActual];
-    contenidoIzq.innerHTML = actual.izq;
-    contenidoDer.innerHTML = actual.der;
+    libro.classList.remove('abierto', 'cerrado-final');
+    if (hojaActual === 0) {
+        ctrlPortada.classList.remove('hidden');
+        ctrlPaginas.classList.add('hidden');
+    } else if (hojaActual === totalHojas) {
+        libro.classList.add('cerrado-final');
+        ctrlPortada.classList.add('hidden');
+        ctrlPaginas.classList.remove('hidden');
+    } else {
+        libro.classList.add('abierto');
+        ctrlPortada.classList.add('hidden');
+        ctrlPaginas.classList.remove('hidden');
+    }
 
-    numIzq.textContent = (parejaActual * 2) + 1;
-    numDer.textContent = (parejaActual * 2) + 2;
+    for (let i = 1; i <= totalHojas; i++) {
+        const hoja = document.getElementById(`hoja-${i}`);
+        if (i <= hojaActual) {
+            hoja.classList.add('volteada');
+            hoja.style.zIndex = i;
+        } else {
+            hoja.classList.remove('volteada');
+            hoja.style.zIndex = (totalHojas - i) + 1;
+        }
+    }
 
-    btnPrev.disabled = parejaActual === 0;
-    btnNext.disabled = parejaActual === paginasLibro.length - 1;
+    btnPrev.disabled = hojaActual === 0;
+    btnNext.disabled = hojaActual === totalHojas;
 }
 
 function abrirLibro() {
-    const portada = document.getElementById('portada-libro');
-    const interior = document.getElementById('interior-libro');
-    const ctrlPortada = document.getElementById('controles-portada');
-    const ctrlPaginas = document.getElementById('controles-paginas');
-
-    ctrlPortada.classList.add('hidden');
-    portada.classList.add('abriendose');
-
-    setTimeout(() => {
-        portada.classList.add('hidden');
-        portada.classList.remove('abriendose');
-
-        interior.classList.remove('hidden');
-        interior.classList.add('desplegando');
-        ctrlPaginas.classList.remove('hidden');
-
-        parejaActual = 0;
-        renderizarParejaPaginas();
-    }, 700);
+    hojaActual = 1;
+    actualizarLibro3D();
 }
 
 function cerrarLibro() {
-    const portada = document.getElementById('portada-libro');
-    const interior = document.getElementById('interior-libro');
-    const ctrlPortada = document.getElementById('controles-portada');
-    const ctrlPaginas = document.getElementById('controles-paginas');
-
-    interior.classList.add('hidden');
-    interior.classList.remove('desplegando');
-    ctrlPaginas.classList.add('hidden');
-
-    portada.classList.remove('hidden');
-    portada.classList.add('fade-in');
-    ctrlPortada.classList.remove('hidden');
+    hojaActual = 0;
+    actualizarLibro3D();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -140,24 +113,38 @@ document.addEventListener('DOMContentLoaded', () => {
             const seccionLibro = document.getElementById('seccion-libro');
             seccionLibro.classList.remove('hidden');
             seccionLibro.classList.add('fade-in');
+            actualizarLibro3D();
         }, 1900);
     });
 
-    document.getElementById('portada-libro').addEventListener('click', abrirLibro);
+    actualizarLibro3D();
+
     document.getElementById('btn-abrir-libro').addEventListener('click', abrirLibro);
     document.getElementById('btn-cerrar-libro').addEventListener('click', cerrarLibro);
 
     document.getElementById('btn-next').addEventListener('click', () => {
-        if (parejaActual < paginasLibro.length - 1) {
-            parejaActual++;
-            renderizarParejaPaginas();
+        if (hojaActual < totalHojas) {
+            hojaActual++;
+            actualizarLibro3D();
         }
     });
 
     document.getElementById('btn-prev').addEventListener('click', () => {
-        if (parejaActual > 0) {
-            parejaActual--;
-            renderizarParejaPaginas();
+        if (hojaActual > 0) {
+            hojaActual--;
+            actualizarLibro3D();
         }
     });
+
+    for (let i = 1; i <= totalHojas; i++) {
+        const hoja = document.getElementById(`hoja-${i}`);
+        hoja.addEventListener('click', () => {
+            if (hojaActual === i - 1) {
+                hojaActual = i;
+            } else if (hojaActual === i) {
+                hojaActual = i - 1;
+            }
+            actualizarLibro3D();
+        });
+    }
 });
