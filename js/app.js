@@ -1,23 +1,24 @@
 const coloresFiesta = ['#f43f5e', '#38bdf8', '#fef08a', '#a855f7', '#34d399'];
 
 // ==========================================
-// CONTENIDO DEL LIBRO (Edita aquí tus páginas)
+// CONTENIDO DEL LIBRO (Organizado por parejas de páginas)
 // ==========================================
 const paginasLibro = [
-    `<h2>Prólogo: ¡Feliz Cumpleaños!</h2>
-     <p>Hoy es un día especial y quería prepararte algo diferente, algo hecho desde cero solo para ti.</p>
-     <p>Pasa la página para empezar a leer...</p>`,
-     
-    `<h2>Capítulo 1: Nuestros momentos</h2>
-     <p>Aquí puedes escribir tus recuerdos favoritos, anécdotas que solo vosotros entendéis y todo lo que habéis vivido juntos.</p>
-     <p>Puedes añadir tantos párrafos como necesites en cada página.</p>`,
-     
-    `<h2>Epílogo: Por muchos años más</h2>
-     <p>Gracias por ser como eres y por estar siempre ahí. Que este nuevo año te traiga todo lo bueno que te mereces.</p>
-     <p><strong>¡Feliz vuelta al sol! 🎂✨</strong></p>`
+    {
+        izq: `<h2>Prólogo</h2><p>Hoy es un día muy especial y quería prepararte algo único, hecho con todo el cariño del mundo solo para ti.</p>`,
+        der: `<h2>Índice</h2><p>Pasa las páginas para descubrir los recuerdos, dedicatorias y sorpresas que he guardado para esta fecha.</p>`
+    },
+    {
+        izq: `<h2>Capítulo I</h2><p>Aquí puedes escribir vuestros mejores recuerdos juntos, aquellas anécdotas que siempre os hacen reír.</p>`,
+        der: `<h2>Capítulo II</h2><p>Cada momento compartido se convierte en un tesoro. Gracias por estar siempre en las buenas y en las malas.</p>`
+    },
+    {
+        izq: `<h2>Epílogo</h2><p>Que este nuevo año de vida te traiga toda la felicidad, salud y éxitos que te mereces.</p>`,
+        der: `<h2>Feliz Cumpleaños</h2><p><strong>¡Disfruta de tu gran día al máximo! 🎂✨</strong></p>`
+    }
 ];
 
-let paginaActual = 0;
+let parejaActual = 0;
 
 function dispararDesdeElemento(elemento, angulo) {
     if (typeof confetti !== 'function') return;
@@ -45,30 +46,23 @@ function disparoDoble() {
     }
 }
 
-function renderizarPagina(direccion = null) {
-    const hoja = document.getElementById('hoja-libro');
-    const contenedorTexto = document.getElementById('contenido-libro');
-    const indicador = document.getElementById('indicador-pagina');
+function renderizarParejaPaginas() {
+    const contenidoIzq = document.getElementById('contenido-izq');
+    const contenidoDer = document.getElementById('contenido-der');
+    const numIzq = document.getElementById('num-izq');
+    const numDer = document.getElementById('num-der');
     const btnPrev = document.getElementById('btn-prev');
     const btnNext = document.getElementById('btn-next');
 
-    const actualizarContenido = () => {
-        contenedorTexto.innerHTML = paginasLibro[paginaActual];
-        indicador.textContent = `— Página ${paginaActual + 1} de ${paginasLibro.length} —`;
-        btnPrev.disabled = paginaActual === 0;
-        btnNext.disabled = paginaActual === paginasLibro.length - 1;
-    };
+    const actual = paginasLibro[parejaActual];
+    contenidoIzq.innerHTML = actual.izq;
+    contenidoDer.innerHTML = actual.der;
 
-    if (direccion) {
-        const claseAnim = direccion === 'next' ? 'pasando-next' : 'pasando-prev';
-        hoja.classList.add(claseAnim);
-        setTimeout(() => {
-            actualizarContenido();
-            hoja.classList.remove(claseAnim);
-        }, 250);
-    } else {
-        actualizarContenido();
-    }
+    numIzq.textContent = (parejaActual * 2) + 1;
+    numDer.textContent = (parejaActual * 2) + 2;
+
+    btnPrev.disabled = parejaActual === 0;
+    btnNext.disabled = parejaActual === paginasLibro.length - 1;
 }
 
 function abrirLibro() {
@@ -88,8 +82,8 @@ function abrirLibro() {
         interior.classList.add('desplegando');
         ctrlPaginas.classList.remove('hidden');
 
-        paginaActual = 0;
-        renderizarPagina();
+        parejaActual = 0;
+        renderizarParejaPaginas();
     }, 700);
 }
 
@@ -154,16 +148,16 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-cerrar-libro').addEventListener('click', cerrarLibro);
 
     document.getElementById('btn-next').addEventListener('click', () => {
-        if (paginaActual < paginasLibro.length - 1) {
-            paginaActual++;
-            renderizarPagina('next');
+        if (parejaActual < paginasLibro.length - 1) {
+            parejaActual++;
+            renderizarParejaPaginas();
         }
     });
 
     document.getElementById('btn-prev').addEventListener('click', () => {
-        if (paginaActual > 0) {
-            paginaActual--;
-            renderizarPagina('prev');
+        if (parejaActual > 0) {
+            parejaActual--;
+            renderizarParejaPaginas();
         }
     });
 });

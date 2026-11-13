@@ -250,23 +250,22 @@ button:disabled {
     box-shadow: none;
 }
 
-/* --- ESCENA DEL LIBRO, LUZ Y ROSAS REALISTAS --- */
+/* --- ESCENA DEL LIBRO, LUZ Y ROSAS EN IMAGEN --- */
 .escena-libro {
     position: relative;
     width: 100%;
-    max-width: 640px;
+    max-width: 860px;
     margin-top: 3.5rem;
     display: flex;
     justify-content: center;
     align-items: center;
-    perspective: 1800px; /* Profundidad 3D realista para la apertura */
+    perspective: 2000px;
 }
 
-/* Halo luminoso mágico de fondo */
 .escena-libro::before {
     content: '';
     position: absolute;
-    width: 500px;
+    width: 650px;
     height: 500px;
     background: radial-gradient(circle, rgba(253, 224, 71, 0.3) 0%, rgba(244, 63, 94, 0.15) 45%, transparent 72%);
     filter: blur(30px);
@@ -280,27 +279,27 @@ button:disabled {
     100% { transform: scale(1.1); opacity: 1; }
 }
 
-/* Rosas SVG estilizadas y naturales */
+/* Estilos para posicionar las imágenes de las rosas cruzadas en X */
 .rosa-cruzada {
     position: absolute;
-    width: 250px;
-    height: 820px;
+    width: 340px;
+    height: auto;
     z-index: 1;
     pointer-events: none;
-    filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.85));
+    filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.8));
 }
 
 .rosa-izq {
-    top: -175px;
-    left: 5px;
-    transform: rotate(-34deg);
+    top: -160px;
+    left: -60px;
+    transform: rotate(-38deg);
     transform-origin: bottom center;
 }
 
 .rosa-der {
-    top: -175px;
-    right: 5px;
-    transform: rotate(34deg);
+    top: -160px;
+    right: -60px;
+    transform: scaleX(-1) rotate(-38deg); /* Simetría perfecta en X */
     transform-origin: bottom center;
 }
 
@@ -311,7 +310,7 @@ button:disabled {
     position: relative;
     z-index: 5;
     width: 420px;
-    height: 550px;
+    height: 520px;
     background: 
         repeating-linear-gradient(45deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 2px, transparent 2px, transparent 5px),
         radial-gradient(circle at 60% 40%, #58131c 0%, #26070b 85%, #170306 100%);
@@ -320,9 +319,9 @@ button:disabled {
     box-sizing: border-box;
     cursor: pointer;
     box-shadow: 
-        6px 0 0 #e6d5b8,
-        10px 0 0 #cbb898,
-        14px 0 0 #b09a78,
+        6px 0 0 #fffbeb,
+        10px 0 0 #f3e5c8,
+        14px 0 0 #dfc9a2,
         18px 2px 0 #26070b,
         0 0 35px rgba(250, 204, 21, 0.32),
         0 30px 60px rgba(0, 0, 0, 0.9);
@@ -337,23 +336,21 @@ button:disabled {
 .portada-cerrada:hover {
     transform: translateY(-6px) scale(1.02);
     box-shadow: 
-        6px 0 0 #e6d5b8,
-        10px 0 0 #cbb898,
-        14px 0 0 #b09a78,
+        6px 0 0 #fffbeb,
+        10px 0 0 #f3e5c8,
+        14px 0 0 #dfc9a2,
         18px 2px 0 #26070b,
         0 0 55px rgba(253, 224, 71, 0.55),
         0 38px 70px rgba(0, 0, 0, 0.9);
 }
 
-/* Animación de apertura realista imitando un libro físico girando sobre el lomo */
 .portada-cerrada.abriendose {
-    animation: abrirTapa 0.9s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    animation: abrirTapa 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
 }
 
 @keyframes abrirTapa {
-    0% { transform: rotateY(0deg) scale(1); opacity: 1; }
-    50% { transform: rotateY(-70deg) scale(0.98); opacity: 0.6; }
-    100% { transform: rotateY(-110deg) scale(0.95); opacity: 0; pointer-events: none; }
+    0% { transform: rotateY(0deg); opacity: 1; }
+    100% { transform: rotateY(-180deg); opacity: 0; pointer-events: none; }
 }
 
 .lomo-relieve {
@@ -432,7 +429,7 @@ button:disabled {
 
 .titulo-portada {
     font-family: 'Cinzel Decorative', Georgia, serif;
-    font-size: 2.15rem;
+    font-size: 1.95rem;
     line-height: 1.3;
     margin: 0;
     background: linear-gradient(to bottom, #fef9c3 15%, #facc15 55%, #ca8a04 100%);
@@ -458,117 +455,122 @@ button:disabled {
 }
 
 /* ==================================================
-   LIBRO ABIERTO (Interior desplegándose)
+   LIBRO ABIERTO (Doble Página)
    ================================================== */
-.cubierta-antigua {
+.cubierta-abierta {
     position: relative;
     z-index: 5;
-    width: 100%;
+    width: 820px;
+    height: 520px;
     background: linear-gradient(135deg, #4a0e17 0%, #2b060c 100%);
-    padding: 18px 20px 18px 28px;
-    border-radius: 8px 20px 20px 8px;
+    padding: 16px;
+    border-radius: 14px;
     border: 2px solid #ca8a04;
     box-shadow: 
-        -12px 0 0 #1f0408,
-        -16px 0 0 #713f12,
-        0 0 40px rgba(253, 224, 71, 0.25),
-        0 25px 60px rgba(0, 0, 0, 0.85),
-        inset 0 0 25px rgba(0, 0, 0, 0.8);
-    transform-origin: left center;
+        0 0 50px rgba(253, 224, 71, 0.3),
+        0 30px 70px rgba(0, 0, 0, 0.9),
+        inset 0 0 30px rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
 }
 
-/* Animación de despliegue suave al aparecer el libro abierto */
-.cubierta-antigua.desplegando {
-    animation: desplegarLibro 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.cubierta-abierta.desplegando {
+    animation: desplegarLibro 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes desplegarLibro {
-    0% { transform: rotateY(90deg) scale(0.9); opacity: 0; }
-    100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+    0% { transform: scale(0.85); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
 }
 
-.esquina-oro {
-    position: absolute;
-    width: 34px;
-    height: 34px;
-    border: 3px solid #eab308;
-    z-index: 10;
-    pointer-events: none;
-}
-.esquina-oro.top-left { top: 6px; left: 10px; border-right: none; border-bottom: none; border-top-left-radius: 6px; }
-.esquina-oro.top-right { top: 6px; right: 6px; border-left: none; border-bottom: none; border-top-right-radius: 14px; }
-.esquina-oro.bottom-left { bottom: 6px; left: 10px; border-right: none; border-top: none; border-bottom-left-radius: 6px; }
-.esquina-oro.bottom-right { bottom: 6px; right: 6px; border-left: none; border-top: none; border-bottom-right-radius: 14px; }
-
-.pagina-papel {
+.pagina-izquierda, .pagina-derecha {
+    width: 48%;
+    height: 100%;
     background: radial-gradient(circle at center, #fffbeb 45%, #f3e5c8 85%, #dfc9a2 100%);
     color: #2c1e16;
-    min-height: 440px;
-    padding: 2.8rem 3.2rem;
-    border-radius: 4px 14px 14px 4px;
-    border: 1px solid #d4c09e;
-    box-shadow: 
-        0 0 25px rgba(254, 240, 138, 0.3),
-        inset 28px 0 35px rgba(92, 64, 38, 0.16),
-        inset -5px 0 15px rgba(92, 64, 38, 0.08),
-        4px 4px 0 #dfd0b5,
-        8px 8px 0 #cbb898;
-    position: relative;
-    text-align: left;
+    padding: 2.5rem 2.8rem;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     font-family: 'Lora', 'Georgia', serif;
-    transition: transform 0.35s ease, opacity 0.35s ease;
+    position: relative;
+    box-shadow: inset 0 0 20px rgba(92, 64, 38, 0.15);
 }
 
-.pagina-papel.pasando-next {
-    transform: rotateY(-14deg) translateX(-18px);
-    opacity: 0.35;
+.pagina-izquierda {
+    border-radius: 8px 2px 2px 8px;
+    box-shadow: inset -15px 0 25px rgba(92, 64, 38, 0.15);
 }
 
-.pagina-papel.pasando-prev {
-    transform: rotateY(14deg) translateX(18px);
-    opacity: 0.35;
+.pagina-derecha {
+    border-radius: 2px 8px 8px 2px;
+    box-shadow: inset 15px 0 25px rgba(92, 64, 38, 0.15);
 }
 
-.texto-libro h2 {
+.pliegue-central {
+    position: absolute;
+    top: 16px;
+    bottom: 16px;
+    left: 50%;
+    width: 24px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, rgba(0,0,0,0.35), rgba(0,0,0,0.05) 50%, rgba(0,0,0,0.35));
+    pointer-events: none;
+    z-index: 10;
+}
+
+.contenido-pagina {
+    text-align: left;
+}
+
+.contenido-pagina h2 {
     font-family: 'Cinzel Decorative', 'Georgia', serif;
     color: #7f1d1d;
-    font-size: 1.75rem;
+    font-size: 1.5rem;
     margin-top: 0;
-    margin-bottom: 1.3rem;
+    margin-bottom: 1.1rem;
     border-bottom: 1px solid #c2a87d;
-    padding-bottom: 0.6rem;
+    padding-bottom: 0.5rem;
 }
 
-.texto-libro p {
-    font-size: 1.15rem;
-    line-height: 1.8;
-    margin-bottom: 1.1rem;
+.contenido-pagina p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-bottom: 1rem;
     color: #291d16;
 }
 
-.texto-libro p:first-of-type::first-letter {
+.contenido-pagina p:first-of-type::first-letter {
     font-family: 'Cinzel Decorative', serif;
-    font-size: 2.6rem;
+    font-size: 2.3rem;
     float: left;
     line-height: 0.85;
-    padding-right: 10px;
-    padding-top: 4px;
+    padding-right: 8px;
+    padding-top: 3px;
     color: #881337;
 }
 
 .numero-pagina {
-    text-align: right;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: #785c3a;
     font-style: italic;
-    margin-top: 1.5rem;
+    width: 100%;
 }
 
+.pagina-izquierda .numero-pagina {
+    text-align: left;
+}
+
+.pagina-derecha .numero-pagina {
+    text-align: right;
+}
+
+/* --- CONTROLES --- */
 .controles-libro {
-    margin-top: 2.8rem;
+    margin-top: 2.5rem;
     display: flex;
     gap: 1.2rem;
     position: relative;
