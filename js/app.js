@@ -1,4 +1,4 @@
-const coloresFiesta = ['#f43f5e', '#38bdf8', '#fef08a', '#a855f7', '#34d399'];
+const coloresFiesta = ['#f43f5e', '#5b9bd5', '#fef08a', '#a855f7', '#34d399'];
 
 // ==========================================
 // CONTENIDO DEL LIBRO (Organizado por parejas de páginas)
