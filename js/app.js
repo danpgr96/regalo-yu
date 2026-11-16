@@ -1,7 +1,49 @@
 const coloresFiesta = ['#f43f5e', '#5b9bd5', '#fef08a', '#a855f7', '#34d399'];
 
+const libroContenido = {
+    portada: {
+        subtitulo: 'Edición Especial',
+        titulo: 'Lo extraordinario de tenerte',
+        dedicatoria: 'Todas las formas en las que haces más bonito el mundo'
+    },
+    contraportada: {
+        titulo: '¿Fin?',
+        texto: 'No, simplemente es la continuación de una historia que todavía nos queda toda una vida por escribir'
+    },
+    paginas: [
+        {
+            titulo: 'Prólogo',
+            parrafos: [
+                'Aquí va el primer párrafo de tu mensaje. La primera letra tendrá automáticamente el estilo de letra capital.',
+                'Aquí puedes añadir un segundo párrafo para esta primera página.'
+            ]
+        },
+        {
+            titulo: 'Capítulo I',
+            parrafos: [
+                'Este texto aparecerá en la página derecha al abrir el libro.',
+                'Puedes escribir tantos párrafos como quepan en el alto de la hoja.'
+            ]
+        },
+        {
+            titulo: 'Capítulo II',
+            parrafos: [
+                'Al pasar de hoja, este texto aparecerá en la cara izquierda.',
+                'Sigue añadiendo bloques aquí sin tener que tocar el HTML.'
+            ]
+        },
+        {
+            titulo: 'Capítulo III',
+            parrafos: [
+                'Este texto aparecerá en la cara derecha.',
+                'Si añades más páginas al array, el libro calculará el total de hojas automáticamente.'
+            ]
+        }
+    ]
+};
+
 let hojaActual = 0;
-const totalHojas = 4;
+let totalHojas = 0;
 
 function dispararDesdeElemento(elemento, angulo) {
     if (typeof confetti !== 'function') return;
@@ -29,7 +71,116 @@ function disparoDoble() {
     }
 }
 
-function actualizarLibro3D(retrasarZIndexCierre = false) {
+function construirLibroHTML() {
+    const libro = document.getElementById('libro-3d');
+    libro.innerHTML = '';
+
+    // Asegura un número par de páginas interiores para cerrar bien entre portada y contraportada
+    const paginasInteriores = [...libroContenido.paginas];
+    if (paginasInteriores.length % 2 !== 0) {
+        paginasInteriores.push({ titulo: '', parrafos: [], vacia: true });
+    }
+
+    totalHojas = (paginasInteriores.length / 2) + 1;
+
+    const svgEsquinas = `
+        <svg class="ornamento-esquina tl" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
+        <svg class="ornamento-esquina tr" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
+        <svg class="ornamento-esquina bl" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
+        <svg class="ornamento-esquina br" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
+    `;
+
+    const renderizarCaraInterior = (pagina, numeroPagina, lado) => {
+        if (!pagina || pagina.vacia) {
+            return `<div class="cara ${lado === 'izq' ? 'atras pagina-izq' : 'frente pagina-der'}"></div>`;
+        }
+        const parrafosHTML = pagina.parrafos.map(p => `<p>${p}</p>`).join('');
+        return `
+            <div class="cara ${lado === 'izq' ? 'atras pagina-izq' : 'frente pagina-der'}">
+                <div class="contenido-pagina">
+                    ${pagina.titulo ? `<h2>${pagina.titulo}</h2>` : ''}
+                    ${parrafosHTML}
+                </div>
+                <span class="numero-pagina">${numeroPagina}</span>
+            </div>
+        `;
+    };
+
+    for (let i = 1; i <= totalHojas; i++) {
+        const hoja = document.createElement('div');
+        hoja.className = 'hoja';
+        hoja.id = `hoja-${i}`;
+
+        let frenteHTML = '';
+        let atrasHTML = '';
+
+        if (i === 1) {
+            frenteHTML = `
+                <div class="cara frente portada-frente">
+                    <div class="lomo-relieve">
+                        <div class="nervio-lomo"></div>
+                        <div class="nervio-lomo"></div>
+                        <div class="nervio-lomo"></div>
+                        <div class="nervio-lomo"></div>
+                    </div>
+                    <div class="marco-dorado-exterior">
+                        <div class="marco-dorado-interior">
+                            ${svgEsquinas}
+                            <div class="contenido-portada">
+                                <span class="subtitulo-oro">${libroContenido.portada.subtitulo}</span>
+                                <h2 class="titulo-portada">${libroContenido.portada.titulo}</h2>
+                                <div class="separador-oro">✦ ❖ ✦</div>
+                                <p class="dedicatoria-portada">${libroContenido.portada.dedicatoria}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            const idxDer = (i - 2) * 2 + 1;
+            frenteHTML = renderizarCaraInterior(paginasInteriores[idxDer], idxDer + 1, 'der');
+        }
+
+        if (i === totalHojas) {
+            atrasHTML = `
+                <div class="cara atras contraportada-atras">
+                    <div class="marco-dorado-exterior">
+                        <div class="marco-dorado-interior">
+                            ${svgEsquinas}
+                            <div class="contenido-portada">
+                                <h2 class="titulo-portada">${libroContenido.contraportada.titulo}</h2>
+                                <div class="separador-oro">✦ ❖ ✦</div>
+                                <p class="dedicatoria-portada">${libroContenido.contraportada.texto}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            const idxIzq = (i - 1) * 2;
+            atrasHTML = renderizarCaraInterior(paginasInteriores[idxIzq], idxIzq + 1, 'izq');
+        }
+
+        hoja.innerHTML = frenteHTML + atrasHTML;
+
+        hoja.addEventListener('click', () => {
+            if (hojaActual === totalHojas) {
+                cerrarLibro();
+                return;
+            }
+            if (hojaActual === i - 1) {
+                hojaActual = i;
+            } else if (hojaActual === i) {
+                hojaActual = i - 1;
+            }
+            actualizarLibro3D();
+        });
+
+        libro.appendChild(hoja);
+    }
+}
+
+function actualizarLibro3D() {
     const libro = document.getElementById('libro-3d');
     const ctrlPortada = document.getElementById('controles-portada');
     const ctrlPaginas = document.getElementById('controles-paginas');
@@ -61,15 +212,7 @@ function actualizarLibro3D(retrasarZIndexCierre = false) {
             hoja.style.zIndex = i;
         } else {
             hoja.classList.remove('volteada');
-            if (retrasarZIndexCierre) {
-                setTimeout(() => {
-                    if (hojaActual === 0) {
-                        hoja.style.zIndex = (totalHojas - i) + 1;
-                    }
-                }, 425);
-            } else {
-                hoja.style.zIndex = (totalHojas - i) + 1;
-            }
+            hoja.style.zIndex = (totalHojas - i) + 1;
         }
     }
 
@@ -83,9 +226,8 @@ function abrirLibro() {
 }
 
 function cerrarLibro() {
-    const vieneDelFinal = hojaActual === totalHojas;
     hojaActual = 0;
-    actualizarLibro3D(vieneDelFinal);
+    actualizarLibro3D();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -130,6 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 1900);
     });
 
+    construirLibroHTML();
     actualizarLibro3D();
 
     document.getElementById('btn-abrir-libro').addEventListener('click', abrirLibro);
@@ -149,22 +292,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    for (let i = 1; i <= totalHojas; i++) {
-        const hoja = document.getElementById(`hoja-${i}`);
-        hoja.addEventListener('click', () => {
-            if (hojaActual === totalHojas) {
-                cerrarLibro();
-                return;
-            }
-            if (hojaActual === i - 1) {
-                hojaActual = i;
-            } else if (hojaActual === i) {
-                hojaActual = i - 1;
-            }
-            actualizarLibro3D();
-        });
-    }
-
     // Física orgánica de la llama al pasar el dedo/ratón
     const llama = document.getElementById('llama');
     let objetivoInclinacion = 0;
@@ -173,10 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
     llama.addEventListener('mousemove', (e) => {
         if (llama.classList.contains('apagada')) return;
         const rect = llama.getBoundingClientRect();
-        // Posición normalizada de -1 (izquierda) a +1 (derecha)
         const relX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        
-        // La llama se inclina suavemente hacia el lado opuesto al cursor
         objetivoInclinacion = -relX * 26;
     });
 
@@ -184,7 +308,6 @@ document.addEventListener('DOMContentLoaded', () => {
         objetivoInclinacion = 0;
     });
 
-    // Bucle de interpolación suave (60 FPS)
     function animarFisicaLlama() {
         if (!llama.classList.contains('apagada')) {
             inclinacionActual += (objetivoInclinacion - inclinacionActual) * 0.14;
