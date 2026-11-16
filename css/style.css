@@ -172,23 +172,40 @@ h1 {
 
 .flame {
     position: absolute;
-    top: -34px;
+    top: -36px;
     left: 50%;
     transform: translateX(-50%);
-    width: 20px;
-    height: 34px;
-    background: radial-gradient(circle, #fef08a 20%, #f59e0b 60%, #ef4444 100%);
-    border-radius: 50% 50% 20% 20%;
-    box-shadow: 0 0 15px #f59e0b, 0 0 30px #ef4444;
-    animation: parpadear 0.35s infinite alternate ease-in-out;
+    width: 24px;
+    height: 38px;
+    filter: url('#fuego-fluido') drop-shadow(0 0 12px #f59e0b) drop-shadow(0 0 22px #ef4444);
     transform-origin: bottom center;
+    animation: parpadear 0.45s infinite alternate ease-in-out;
     transition: opacity 0.3s ease, transform 0.3s ease;
+    cursor: pointer;
+    z-index: 6;
+}
+
+.flame::before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    background: radial-gradient(circle at 50% 70%, #fef9c3 15%, #f59e0b 65%, #dc2626 100%);
+    border-radius: 50% 50% 35% 35% / 65% 65% 35% 35%;
+    transform-origin: bottom center;
+    transform: rotate(var(--inclinacion, 0deg)) skewX(var(--sesgo, 0deg)) scaleY(var(--estiramiento, 1));
+    transition: transform 0.15s ease-out;
 }
 
 .flame.apagada {
     animation: none;
     opacity: 0;
     transform: translateX(-50%) scale(0.1);
+    pointer-events: none;
+}
+
+@keyframes parpadear {
+    0% { transform: translateX(-50%) scale(1, 0.98) rotate(-2deg); }
+    100% { transform: translateX(-50%) scale(1.04, 1.05) rotate(2deg); }
 }
 
 .smoke {
@@ -329,12 +346,14 @@ button:disabled {
     height: 100%;
     transform-origin: left center;
     transform-style: preserve-3d;
+    transform: rotateY(0deg) translateZ(var(--z-profundidad, 0px));
     transition: transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1);
     cursor: pointer;
+    will-change: transform;
 }
 
 .hoja.volteada {
-    transform: rotateY(-180deg);
+    transform: rotateY(-180deg) translateZ(var(--z-profundidad-volteada, 0px));
 }
 
 .cara {
@@ -359,6 +378,7 @@ button:disabled {
     justify-content: center;
     align-items: center;
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.85);
+    transition: box-shadow 0.45s ease;
 }
 
 .portada-frente {
@@ -373,9 +393,39 @@ button:disabled {
         0 25px 55px rgba(0, 0, 0, 0.9);
 }
 
+.libro-3d:not(.abierto):not(.cerrado-final):hover .portada-frente {
+    box-shadow: 
+        5px 0 0 #fffbeb,
+        9px 0 0 #f3e5c8,
+        13px 0 0 #dfc9a2,
+        16px 2px 0 #26070b,
+        0 0 45px rgba(250, 204, 21, 0.65),
+        0 0 85px rgba(253, 224, 71, 0.35),
+        0 25px 55px rgba(0, 0, 0, 0.9);
+}
+
 .contraportada-atras {
     border-radius: 20px 8px 8px 20px;
     padding: 22px;
+    box-shadow: 
+        -5px 0 0 #fffbeb,
+        -9px 0 0 #f3e5c8,
+        -13px 0 0 #dfc9a2,
+        -16px 2px 0 #26070b,
+        0 0 35px rgba(250, 204, 21, 0.3),
+        0 25px 55px rgba(0, 0, 0, 0.9);
+}
+
+/* Halo dorado intenso al pasar el ratón sobre la contraportada (libro cerrado al final) */
+.libro-3d.cerrado-final:hover .contraportada-atras {
+    box-shadow: 
+        -5px 0 0 #fffbeb,
+        -9px 0 0 #f3e5c8,
+        -13px 0 0 #dfc9a2,
+        -16px 2px 0 #26070b,
+        0 0 45px rgba(250, 204, 21, 0.65),
+        0 0 85px rgba(253, 224, 71, 0.35),
+        0 25px 55px rgba(0, 0, 0, 0.9);
 }
 
 .lomo-relieve {
@@ -498,6 +548,13 @@ button:disabled {
         8px 0 0 #dfc9a2,
         12px 0 0 #3d0c12,
         15px 15px 30px rgba(0, 0, 0, 0.65);
+    transition: box-shadow 0.3s ease;
+}
+
+
+.hoja.volteada .portada-frente,
+.hoja.volteada .pagina-der {
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.45);
 }
 
 .pagina-izq {
