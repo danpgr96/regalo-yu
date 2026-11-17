@@ -75,13 +75,13 @@ function construirLibroHTML() {
     const libro = document.getElementById('libro-3d');
     libro.innerHTML = '';
 
-    // Asegura un número par de páginas interiores para cerrar bien entre portada y contraportada
     const paginasInteriores = [...libroContenido.paginas];
     if (paginasInteriores.length % 2 !== 0) {
         paginasInteriores.push({ titulo: '', parrafos: [], vacia: true });
     }
 
     totalHojas = (paginasInteriores.length / 2) + 1;
+    libro.style.setProperty('--total-hojas', totalHojas);
 
     const svgEsquinas = `
         <svg class="ornamento-esquina tl" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
@@ -110,6 +110,7 @@ function construirLibroHTML() {
         const hoja = document.createElement('div');
         hoja.className = 'hoja';
         hoja.id = `hoja-${i}`;
+        hoja.style.setProperty('--i', i);
 
         let frenteHTML = '';
         let atrasHTML = '';

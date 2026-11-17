@@ -336,14 +336,14 @@ button:disabled {
     height: 100%;
     transform-origin: left center;
     transform-style: preserve-3d;
-    transform: rotateY(0deg) translateZ(var(--z-profundidad, 0px));
+    transform: rotateY(0deg) translateZ(calc((var(--total-hojas, 3) - var(--i)) * 0.5px));
     transition: transform 0.85s cubic-bezier(0.645, 0.045, 0.355, 1);
     cursor: pointer;
-    will-change: transform;
+    will-change: transform, z-index;
 }
 
 .hoja.volteada {
-    transform: rotateY(-180deg) translateZ(var(--z-profundidad-volteada, 0px));
+    transform: rotateY(-180deg) translateZ(calc((var(--total-hojas, 3) - var(--i)) * 0.5px));
 }
 
 .cara {
