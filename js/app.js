@@ -76,19 +76,6 @@ function construirLibroHTML() {
     libro.innerHTML = '';
 
     const paginasInteriores = [...libroContenido.paginas];
-    if (paginasInteriores.length % 2 !== 0) {
-        paginasInteriores.push({ titulo: '', parrafos: [], vacia: true });
-    }
-
-    totalHojas = (paginasInteriores.length / 2) + 1;
-    libro.style.setProperty('--total-hojas', totalHojas);
-
-    const svgEsquinas = `
-        <svg class="ornamento-esquina tl" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
-        <svg class="ornamento-esquina tr" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
-        <svg class="ornamento-esquina bl" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
-        <svg class="ornamento-esquina br" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
-    `;
 
     const renderizarCaraInterior = (pagina, numeroPagina, lado) => {
         if (!pagina || pagina.vacia) {
@@ -106,7 +93,54 @@ function construirLibroHTML() {
         `;
     };
 
-    for (let i = 1; i <= totalHojas; i++) {
+    const hojasArray = [];
+
+    hojasArray.push({
+        tipo: 'portada',
+        frente: 'portada',
+        atras: paginasInteriores[0] || { vacia: true },
+        numAtras: 1
+    });
+
+    let idx = 1;
+    while (idx < paginasInteriores.length - 1) {
+        hojasArray.push({
+            tipo: 'intermedia',
+            frente: paginasInteriores[idx],
+            numFrente: idx + 1,
+            atras: paginasInteriores[idx + 1],
+            numAtras: idx + 2
+        });
+        idx += 2;
+    }
+
+    if (idx < paginasInteriores.length) {
+        hojasArray.push({
+            tipo: 'contraportada-con-pagina',
+            frente: paginasInteriores[idx],
+            numFrente: idx + 1,
+            atras: 'contraportada'
+        });
+    } else {
+        hojasArray.push({
+            tipo: 'contraportada-directa',
+            frente: { vacia: true },
+            atras: 'contraportada'
+        });
+    }
+
+    totalHojas = hojasArray.length;
+    libro.style.setProperty('--total-hojas', totalHojas);
+
+    const svgEsquinas = `
+        <svg class="ornamento-esquina tl" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
+        <svg class="ornamento-esquina tr" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
+        <svg class="ornamento-esquina bl" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
+        <svg class="ornamento-esquina br" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
+    `;
+
+    hojasArray.forEach((datosHoja, index) => {
+        const i = index + 1;
         const hoja = document.createElement('div');
         hoja.className = 'hoja';
         hoja.id = `hoja-${i}`;
@@ -115,7 +149,7 @@ function construirLibroHTML() {
         let frenteHTML = '';
         let atrasHTML = '';
 
-        if (i === 1) {
+        if (datosHoja.tipo === 'portada') {
             frenteHTML = `
                 <div class="cara frente portada-frente">
                     <div class="lomo-relieve">
@@ -129,7 +163,7 @@ function construirLibroHTML() {
                             ${svgEsquinas}
                             <div class="contenido-portada">
                                 <span class="subtitulo-oro">${libroContenido.portada.subtitulo}</span>
-                                <h2 class="titulo-portada">${libroContenido.portada.titulo}</h2>
+                                <h2 class="titulo-portada">${libroContenedorSeguro(libroContenido.portada.titulo)}</h2>
                                 <div class="separador-oro">✦ ❖ ✦</div>
                                 <p class="dedicatoria-portada">${libroContenido.portada.dedicatoria}</p>
                             </div>
@@ -138,11 +172,11 @@ function construirLibroHTML() {
                 </div>
             `;
         } else {
-            const idxDer = (i - 2) * 2 + 1;
-            frenteHTML = renderizarCaraInterior(paginasInteriores[idxDer], idxDer + 1, 'der');
+            frenteHTML = renderizarCaraInterior(datosHoja.frente, datosHoja.numFrente, 'der');
         }
 
-        if (i === totalHojas) {
+        // Renderizado del Atrás
+        if (datosHoja.atras === 'contraportada') {
             atrasHTML = `
                 <div class="cara atras contraportada-atras">
                     <div class="marco-dorado-exterior">
@@ -158,8 +192,7 @@ function construirLibroHTML() {
                 </div>
             `;
         } else {
-            const idxIzq = (i - 1) * 2;
-            atrasHTML = renderizarCaraInterior(paginasInteriores[idxIzq], idxIzq + 1, 'izq');
+            atrasHTML = renderizarCaraInterior(datosHoja.atras, datosHoja.numAtras, 'izq');
         }
 
         hoja.innerHTML = frenteHTML + atrasHTML;
@@ -180,7 +213,11 @@ function construirLibroHTML() {
         });
 
         libro.appendChild(hoja);
-    }
+    });
+}
+
+function libroContenedorSeguro(val) {
+    return val || '';
 }
 
 function actualizarLibro3D() {
