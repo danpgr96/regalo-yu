@@ -163,7 +163,9 @@ function construirLibroHTML() {
 
         hoja.innerHTML = frenteHTML + atrasHTML;
 
-        hoja.addEventListener('click', () => {
+        hoja.addEventListener('click', (e) => {
+            if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON') return;
+
             if (hojaActual === totalHojas) {
                 cerrarLibro();
                 return;

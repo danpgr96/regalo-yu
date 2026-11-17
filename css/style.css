@@ -232,12 +232,6 @@ h1 {
     100% { opacity: 0; transform: translate(-70%, -70px) scale(3.5); }
 }
 
-@keyframes parpadear {
-    0% { transform: translateX(-50%) scale(1) rotate(-3deg); }
-    100% { transform: translateX(-50%) scale(1.12) rotate(3deg); }
-}
-
-/* --- BOTONES PRINCIPALES (Azul favorito) --- */
 button {
     margin-top: 2.5rem;
     background: linear-gradient(135deg, #5b9bd5, #3b7ac4);
@@ -267,9 +261,6 @@ button:disabled {
     box-shadow: none;
 }
 
-/* ==================================================
-   ESCENA Y LIBRO 3D REALISTA CON FLORES DE FONDO
-   ================================================== */
 .escena-libro {
     position: relative;
     width: 100%;
@@ -281,7 +272,6 @@ button:disabled {
     perspective: 2400px;
 }
 
-/* Estilos para posicionar las imágenes de las rosas cruzadas en X */
 .rosa-cruzada {
     position: absolute;
     width: 340px;
@@ -301,7 +291,7 @@ button:disabled {
 .rosa-der {
     top: -160px;
     right: -60px;
-    transform: scaleX(-1) rotate(-38deg); /* Simetría perfecta en X */
+    transform: rotate(38deg) scaleX(-1);
     transform-origin: bottom center;
 }
 
@@ -416,7 +406,7 @@ button:disabled {
         0 25px 55px rgba(0, 0, 0, 0.9);
 }
 
-/* Halo dorado intenso al pasar el ratón sobre la contraportada (libro cerrado al final) */
+
 .libro-3d.cerrado-final:hover .contraportada-atras {
     box-shadow: 
         -5px 0 0 #fffbeb,
