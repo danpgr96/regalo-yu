@@ -2,6 +2,10 @@ Regalo para Yu
 
 Lista de pendientes:
 - Preparar texto bonito.
+- Incluir música, hp cambiarla por una de piano que sea suave y agradable.
+- Unas partículas suaves flotando en el fondo (o destellos muy ligeros alrededor del libro, sin tapar el texto) acompañan muy bien la estética nocturna y dorada que ya tienes construída.
+- Indicador de progreso: Mostrar algo sencillo como la página actual o un marcador discreto ayuda a situarse cuando el libro tiene decenas de páginas.
+- Revisión en móvil y en distintas pantallas: Comprobar que el libro 3D, las rosas laterales y la tarta no se salgan ni se solapen en pantallas estrechas, y que los archivos hp.mp3 y snowman.mp3 carguen bien sin bloqueos ni rutas rotas al subirlo.
 
 constante libros 100 páginas prueba:
 const libroContenido = {

@@ -287,30 +287,34 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 4000);
 
     btnSoplar.addEventListener('click', () => {
-        btnSoplar.disabled = true;
-        clearInterval(intervaloConfeti);
+            btnSoplar.disabled = true;
+            clearInterval(intervaloConfeti);
 
-        document.getElementById('llama').classList.add('apagada');
-        document.getElementById('humo').classList.add('subiendo');
+            document.getElementById('llama').classList.add('apagada');
+            document.getElementById('humo').classList.add('subiendo');
 
-        setTimeout(() => {
-            if (typeof confetti === 'function') {
-                confetti({ particleCount: 130, spread: 100, origin: { y: 0.55 }, zIndex: 999 });
-            }
-        }, 500);
+            setTimeout(() => {
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 130, spread: 100, origin: { y: 0.55 }, zIndex: 999 });
+                }
+            }, 500);
 
-        setTimeout(() => {
-            document.getElementById('seccion-tarta').classList.add('fade-out');
-        }, 1200);
+            setTimeout(() => {
+                document.getElementById('seccion-tarta').classList.add('fade-out');
+                cambiarMusicaALibro();
+            }, 1200);
 
-        setTimeout(() => {
-            document.getElementById('seccion-tarta').classList.add('hidden');
-            const seccionLibro = document.getElementById('seccion-libro');
-            seccionLibro.classList.remove('hidden');
-            seccionLibro.classList.add('fade-in');
-            actualizarLibro3D();
-        }, 1900);
-    });
+            setTimeout(() => {
+                document.getElementById('seccion-tarta').classList.add('hidden');
+                const seccionLibro = document.getElementById('seccion-libro');
+                seccionLibro.classList.remove('hidden');
+                seccionLibro.classList.add('fade-in');
+                hojaActual = 0;
+                requestAnimationFrame(() => {
+                    actualizarLibro3D();
+                });
+            }, 1900);
+        });
 
     construirLibroHTML();
     actualizarLibro3D();
@@ -331,6 +335,43 @@ document.addEventListener('DOMContentLoaded', () => {
             actualizarLibro3D();
         }
     });
+
+    // --- MÚSICA DE FONDO ---
+    reproducirMusicaTarta();
+
+    // Si el navegador bloqueó el autoplay inicial, arranca en el primer toque o clic
+    document.addEventListener('pointerdown', () => {
+        if (etapaActual === 'tarta') {
+            const audioTarta = document.getElementById('audio-tarta');
+            if (audioTarta && audioTarta.paused) {
+                reproducirMusicaTarta();
+            }
+        }
+    }, { once: true });
+
+    const btnSonido = document.getElementById('btn-sonido');
+    if (btnSonido) {
+        btnSonido.addEventListener('click', () => {
+            musicaSilenciada = !musicaSilenciada;
+            const audioTarta = document.getElementById('audio-tarta');
+            const audioLibro = document.getElementById('audio-libro');
+
+            if (audioTarta) {
+                audioTarta.muted = musicaSilenciada;
+                if (!musicaSilenciada && etapaActual === 'tarta') {
+                    audioTarta.volume = VOLUMEN_TARTA;
+                }
+            }
+            if (audioLibro) {
+                audioLibro.muted = musicaSilenciada;
+                if (!musicaSilenciada && etapaActual === 'libro') {
+                    audioLibro.volume = VOLUMEN_LIBRO;
+                }
+            }
+
+            btnSonido.textContent = musicaSilenciada ? '🔇' : '🔊';
+        });
+    }
 
     // Física orgánica de la llama al pasar el dedo/ratón
     const llama = document.getElementById('llama');
@@ -356,9 +397,76 @@ document.addEventListener('DOMContentLoaded', () => {
             llama.style.setProperty('--inclinacion', `${inclinacionActual.toFixed(2)}deg`);
             llama.style.setProperty('--sesgo', `${(inclinacionActual * 0.35).toFixed(2)}deg`);
             llama.style.setProperty('--estiramiento', `${(1 + intensidad * 0.14).toFixed(2)}`);
-            
+
             requestAnimationFrame(animarFisicaLlama);
         }
     }
     animarFisicaLlama();
 });
+
+const VOLUMEN_TARTA = 0.05;
+const VOLUMEN_LIBRO = 0.01;
+
+let musicaSilenciada = false;
+let etapaActual = 'tarta';
+
+function fadeVolumen(audio, destino, duracionMs = 600, alTerminar = null) {
+    if (!audio) return;
+    const inicio = audio.volume;
+    const diferencia = destino - inicio;
+    const t0 = performance.now();
+
+    function paso(ahora) {
+        const progreso = Math.min((ahora - t0) / duracionMs, 1);
+        audio.volume = Math.max(0, Math.min(1, inicio + diferencia * progreso));
+        if (progreso < 1) {
+            requestAnimationFrame(paso);
+        } else if (typeof alTerminar === 'function') {
+            alTerminar();
+        }
+    }
+    requestAnimationFrame(paso);
+}
+
+function reproducirMusicaTarta() {
+    const audioTarta = document.getElementById('audio-tarta');
+    const audioLibro = document.getElementById('audio-libro');
+    if (!audioTarta) return;
+
+    etapaActual = 'tarta';
+    if (audioLibro && !audioLibro.paused) {
+        audioLibro.pause();
+    }
+
+    audioTarta.muted = musicaSilenciada;
+    audioTarta.volume = musicaSilenciada ? 0 : VOLUMEN_TARTA;
+    audioTarta.play().catch(() => {});
+}
+
+function cambiarMusicaALibro() {
+    const audioTarta = document.getElementById('audio-tarta');
+    const audioLibro = document.getElementById('audio-libro');
+    etapaActual = 'libro';
+
+    if (!audioLibro) return;
+
+    const iniciarLibro = () => {
+        audioLibro.currentTime = 0;
+        audioLibro.muted = musicaSilenciada;
+        audioLibro.volume = 0;
+        audioLibro.play().then(() => {
+            if (!musicaSilenciada) {
+                fadeVolumen(audioLibro, VOLUMEN_LIBRO, 900);
+            }
+        }).catch(() => {});
+    };
+
+    if (audioTarta && !audioTarta.paused) {
+        fadeVolumen(audioTarta, 0, 500, () => {
+            audioTarta.pause();
+            iniciarLibro();
+        });
+    } else {
+        iniciarLibro();
+    }
+}
