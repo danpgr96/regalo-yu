@@ -31,6 +31,7 @@
         <!-- SECCIÓN 1: TARTA -->
         <section id="seccion-tarta">
             <h1>¡Feliz Cumpleaños Yuu!</h1>
+            <p class="dedicatoria-tarta" id="dedicatoria-tarta">Cierra los ojos un segundo, respira y guarda un deseo en la llama...</p>
 
             <div class="escena-cumple">
                 <div class="lanzador izq" id="lanzador-izq" title="¡Lanzar confeti!">🎉</div>
@@ -67,6 +68,16 @@
                 </div>
             </div>
 
+            <div class="progreso-lectura hidden" id="progreso-lectura" aria-live="polite">
+                <div class="progreso-lectura-info">
+                    <span class="progreso-texto" id="progreso-texto"></span>
+                    <span class="progreso-porcentaje" id="progreso-porcentaje">0%</span>
+                </div>
+                <div class="barra-progreso-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barra-progreso-track">
+                    <div class="barra-progreso-fill" id="barra-progreso-fill"></div>
+                </div>
+            </div>
+
             <div class="controles-libro" id="controles-portada">
                 <button class="btn-nav" id="btn-abrir-libro">Abrir Libro</button>
             </div>
@@ -76,6 +87,7 @@
                 <button class="btn-nav btn-secundario" id="btn-cerrar-libro">Cerrar Libro</button>
                 <button class="btn-nav" id="btn-next">Siguiente →</button>
             </div>
+            
         </section>
     </div>
 

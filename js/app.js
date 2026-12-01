@@ -258,6 +258,50 @@ function actualizarLibro3D() {
 
     btnPrev.disabled = hojaActual === 0;
     btnNext.disabled = hojaActual === totalHojas;
+    actualizarIndicadorProgreso()
+}
+
+function actualizarIndicadorProgreso() {
+    const contenedor = document.getElementById('progreso-lectura');
+    const textoEl = document.getElementById('progreso-texto');
+    const porcentajeEl = document.getElementById('progreso-porcentaje');
+    const trackEl = document.getElementById('barra-progreso-track');
+    const fillEl = document.getElementById('barra-progreso-fill');
+
+    if (!contenedor || !textoEl || !porcentajeEl || !fillEl) return;
+
+    const totalPaginas = libroContenido.paginas.length;
+
+    if (hojaActual === 0 || totalHojas === 0) {
+        contenedor.classList.add('hidden');
+        fillEl.style.width = '0%';
+        porcentajeEl.textContent = '0%';
+        if (trackEl) trackEl.setAttribute('aria-valuenow', '0');
+        return;
+    }
+
+    contenedor.classList.remove('hidden');
+
+    const porcentaje = Math.round((hojaActual / totalHojas) * 100);
+    fillEl.style.width = `${porcentaje}%`;
+    porcentajeEl.textContent = `${porcentaje}%`;
+    if (trackEl) trackEl.setAttribute('aria-valuenow', String(porcentaje));
+
+    if (hojaActual === totalHojas) {
+        textoEl.textContent = `Contraportada · Hoja ${hojaActual} de ${totalHojas}`;
+        return;
+    }
+
+    const pagIzq = hojaActual === 1 ? 1 : (hojaActual - 1) * 2;
+    const pagDer = hojaActual === 1 ? null : Math.min(pagIzq + 1, totalPaginas);
+
+    if (pagDer && pagDer !== pagIzq && pagIzq <= totalPaginas) {
+        textoEl.textContent = `Hoja ${hojaActual} de ${totalHojas} · Págs. ${pagIzq}–${pagDer} de ${totalPaginas}`;
+    } else if (pagIzq <= totalPaginas) {
+        textoEl.textContent = `Hoja ${hojaActual} de ${totalHojas} · Pág. ${pagIzq} de ${totalPaginas}`;
+    } else {
+        textoEl.textContent = `Hoja ${hojaActual} de ${totalHojas}`;
+    }
 }
 
 function abrirLibro() {
@@ -286,35 +330,41 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, 4000);
 
-    btnSoplar.addEventListener('click', () => {
-            btnSoplar.disabled = true;
-            clearInterval(intervaloConfeti);
+btnSoplar.addEventListener('click', () => {
+        btnSoplar.disabled = true;
+        clearInterval(intervaloConfeti);
 
-            document.getElementById('llama').classList.add('apagada');
-            document.getElementById('humo').classList.add('subiendo');
+        const dedicatoriaTarta = document.getElementById('dedicatoria-tarta');
+        if (dedicatoriaTarta) {
+            dedicatoriaTarta.textContent = 'Que tu deseo vuele alto... este rincón es para ti ✨';
+            dedicatoriaTarta.classList.add('pide-deseo');
+        }
 
-            setTimeout(() => {
-                if (typeof confetti === 'function') {
-                    confetti({ particleCount: 130, spread: 100, origin: { y: 0.55 }, zIndex: 999 });
-                }
-            }, 500);
+        document.getElementById('llama').classList.add('apagada');
+        document.getElementById('humo').classList.add('subiendo');
 
-            setTimeout(() => {
-                document.getElementById('seccion-tarta').classList.add('fade-out');
-                cambiarMusicaALibro();
-            }, 1200);
+        setTimeout(() => {
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 130, spread: 100, origin: { y: 0.55 }, zIndex: 999 });
+            }
+        }, 500);
 
-            setTimeout(() => {
-                document.getElementById('seccion-tarta').classList.add('hidden');
-                const seccionLibro = document.getElementById('seccion-libro');
-                seccionLibro.classList.remove('hidden');
-                seccionLibro.classList.add('fade-in');
-                hojaActual = 0;
-                requestAnimationFrame(() => {
-                    actualizarLibro3D();
-                });
-            }, 1900);
-        });
+        setTimeout(() => {
+            document.getElementById('seccion-tarta').classList.add('fade-out');
+            cambiarMusicaALibro();
+        }, 2600);
+
+        setTimeout(() => {
+            document.getElementById('seccion-tarta').classList.add('hidden');
+            const seccionLibro = document.getElementById('seccion-libro');
+            seccionLibro.classList.remove('hidden');
+            seccionLibro.classList.add('fade-in');
+            hojaActual = 0;
+            requestAnimationFrame(() => {
+                actualizarLibro3D();
+            });
+        }, 3600);
+    });
 
     construirLibroHTML();
     actualizarLibro3D();
@@ -336,10 +386,78 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // --- MÚSICA DE FONDO ---
+    document.addEventListener('keydown', (e) => {
+        const seccionLibro = document.getElementById('seccion-libro');
+        if (!seccionLibro || seccionLibro.classList.contains('hidden')) return;
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+        if (e.key === 'ArrowRight') {
+            if (hojaActual < totalHojas) {
+                e.preventDefault();
+                hojaActual++;
+                actualizarLibro3D();
+            }
+        } else if (e.key === 'ArrowLeft') {
+            if (hojaActual > 0) {
+                e.preventDefault();
+                hojaActual--;
+                actualizarLibro3D();
+            }
+        } else if (e.key === 'Escape') {
+            if (hojaActual > 0) {
+                e.preventDefault();
+                cerrarLibro();
+            }
+        }
+    });
+
+    const escenaLibro = document.querySelector('.escena-libro');
+    if (escenaLibro) {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let bloqueadoPorClickHoja = false;
+
+        escenaLibro.addEventListener('touchstart', (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        escenaLibro.addEventListener('touchend', (e) => {
+            if (!e.changedTouches || e.changedTouches.length !== 1) return;
+            const deltaX = e.changedTouches[0].clientX - touchStartX;
+            const deltaY = e.changedTouches[0].clientY - touchStartY;
+            const umbralSwipe = 45;
+
+            if (Math.abs(deltaX) > umbralSwipe && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+                bloqueadoPorClickHoja = true;
+                setTimeout(() => { bloqueadoPorClickHoja = false; }, 120);
+
+                if (deltaX < 0) {
+                    if (hojaActual === totalHojas) {
+                        cerrarLibro();
+                    } else if (hojaActual < totalHojas) {
+                        hojaActual++;
+                        actualizarLibro3D();
+                    }
+                } else {
+                    if (hojaActual > 0) {
+                        hojaActual--;
+                        actualizarLibro3D();
+                    }
+                }
+            }
+        }, { passive: true });
+
+        escenaLibro.addEventListener('click', (e) => {
+            if (bloqueadoPorClickHoja) {
+                e.stopPropagation();
+            }
+        }, true);
+    }
+
     reproducirMusicaTarta();
 
-    // Si el navegador bloqueó el autoplay inicial, arranca en el primer toque o clic
     document.addEventListener('pointerdown', () => {
         if (etapaActual === 'tarta') {
             const audioTarta = document.getElementById('audio-tarta');
@@ -470,3 +588,4 @@ function cambiarMusicaALibro() {
         iniciarLibro();
     }
 }
+
