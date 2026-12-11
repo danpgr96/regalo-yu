@@ -3,12 +3,12 @@ const coloresFiesta = ['#f43f5e', '#5b9bd5', '#fef08a', '#a855f7', '#34d399'];
 const libroContenido = {
     portada: {
         subtitulo: 'Edición Especial',
-        titulo: 'Lo extraordinario de tenerte',
-        dedicatoria: 'Todas las formas en las que haces más bonito el mundo'
+        titulo: 'Título de prueba',
+        dedicatoria: 'Dedicatoria de prueba'
     },
     contraportada: {
         titulo: '¿Fin?',
-        texto: 'No, simplemente es la continuación de una historia que todavía nos queda toda una vida por escribir'
+        texto: 'Texto de prueba'
     },
     paginas: [
         {
