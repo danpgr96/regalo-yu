@@ -44,6 +44,34 @@ const libroContenido = {
 
 let hojaActual = 0;
 let totalHojas = 0;
+let animandoHoja = false;
+let timerAnimacionHoja = null;
+
+const DURACION_GIRO_MS = 850;
+
+function escaparHTML(texto) {
+    if (texto === null || texto === undefined) return '';
+    return String(texto)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function cambiarHojaConBloqueo(nuevaHoja) {
+    if (animandoHoja) return;
+    if (nuevaHoja < 0 || nuevaHoja > totalHojas || nuevaHoja === hojaActual) return;
+
+    animandoHoja = true;
+    hojaActual = nuevaHoja;
+    actualizarLibro3D();
+
+    clearTimeout(timerAnimacionHoja);
+    timerAnimacionHoja = setTimeout(() => {
+        animandoHoja = false;
+    }, DURACION_GIRO_MS);
+}
 
 function dispararDesdeElemento(elemento, angulo) {
     if (typeof confetti !== 'function') return;
@@ -81,14 +109,16 @@ function construirLibroHTML() {
         if (!pagina || pagina.vacia) {
             return `<div class="cara ${lado === 'izq' ? 'atras pagina-izq' : 'frente pagina-der'}"></div>`;
         }
-        const parrafosHTML = pagina.parrafos.map(p => `<p>${p}</p>`).join('');
+        const parrafosHTML = (pagina.parrafos || [])
+            .map(p => `<p>${escaparHTML(p)}</p>`)
+            .join('');
         return `
             <div class="cara ${lado === 'izq' ? 'atras pagina-izq' : 'frente pagina-der'}">
                 <div class="contenido-pagina">
-                    ${pagina.titulo ? `<h2>${pagina.titulo}</h2>` : ''}
+                    ${pagina.titulo ? `<h2>${escaparHTML(pagina.titulo)}</h2>` : ''}
                     ${parrafosHTML}
                 </div>
-                <span class="numero-pagina">${numeroPagina}</span>
+                <span class="numero-pagina">${escaparHTML(numeroPagina)}</span>
             </div>
         `;
     };
@@ -133,10 +163,10 @@ function construirLibroHTML() {
     libro.style.setProperty('--total-hojas', totalHojas);
 
     const svgEsquinas = `
-        <svg class="ornamento-esquina tl" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
-        <svg class="ornamento-esquina tr" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
-        <svg class="ornamento-esquina bl" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
-        <svg class="ornamento-esquina br" viewBox="0 0 50 50"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
+        <svg class="ornamento-esquina tl" viewBox="0 0 50 50" aria-hidden="true"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
+        <svg class="ornamento-esquina tr" viewBox="0 0 50 50" aria-hidden="true"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
+        <svg class="ornamento-esquina bl" viewBox="0 0 50 50" aria-hidden="true"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
+        <svg class="ornamento-esquina br" viewBox="0 0 50 50" aria-hidden="true"><path d="M5,45 L5,15 Q5,5 15,5 L45,5" fill="none" stroke="#facc15" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#facc15"/></svg>
     `;
 
     hojasArray.forEach((datosHoja, index) => {
@@ -162,10 +192,10 @@ function construirLibroHTML() {
                         <div class="marco-dorado-interior">
                             ${svgEsquinas}
                             <div class="contenido-portada">
-                                <span class="subtitulo-oro">${libroContenido.portada.subtitulo}</span>
-                                <h2 class="titulo-portada">${libroContenedorSeguro(libroContenido.portada.titulo)}</h2>
+                                <span class="subtitulo-oro">${escaparHTML(libroContenido.portada.subtitulo)}</span>
+                                <h2 class="titulo-portada">${escaparHTML(libroContenido.portada.titulo)}</h2>
                                 <div class="separador-oro">✦ ❖ ✦</div>
-                                <p class="dedicatoria-portada">${libroContenido.portada.dedicatoria}</p>
+                                <p class="dedicatoria-portada">${escaparHTML(libroContenido.portada.dedicatoria)}</p>
                             </div>
                         </div>
                     </div>
@@ -175,7 +205,6 @@ function construirLibroHTML() {
             frenteHTML = renderizarCaraInterior(datosHoja.frente, datosHoja.numFrente, 'der');
         }
 
-        // Renderizado del Atrás
         if (datosHoja.atras === 'contraportada') {
             atrasHTML = `
                 <div class="cara atras contraportada-atras">
@@ -183,9 +212,9 @@ function construirLibroHTML() {
                         <div class="marco-dorado-interior">
                             ${svgEsquinas}
                             <div class="contenido-portada">
-                                <h2 class="titulo-portada">${libroContenido.contraportada.titulo}</h2>
+                                <h2 class="titulo-portada">${escaparHTML(libroContenido.contraportada.titulo)}</h2>
                                 <div class="separador-oro">✦ ❖ ✦</div>
-                                <p class="dedicatoria-portada">${libroContenido.contraportada.texto}</p>
+                                <p class="dedicatoria-portada">${escaparHTML(libroContenido.contraportada.texto)}</p>
                             </div>
                         </div>
                     </div>
@@ -205,19 +234,14 @@ function construirLibroHTML() {
                 return;
             }
             if (hojaActual === i - 1) {
-                hojaActual = i;
+                cambiarHojaConBloqueo(i);
             } else if (hojaActual === i) {
-                hojaActual = i - 1;
+                cambiarHojaConBloqueo(i - 1);
             }
-            actualizarLibro3D();
         });
 
         libro.appendChild(hoja);
     });
-}
-
-function libroContenedorSeguro(val) {
-    return val || '';
 }
 
 function actualizarLibro3D() {
@@ -258,7 +282,7 @@ function actualizarLibro3D() {
 
     btnPrev.disabled = hojaActual === 0;
     btnNext.disabled = hojaActual === totalHojas;
-    actualizarIndicadorProgreso()
+    actualizarIndicadorProgreso();
 }
 
 function actualizarIndicadorProgreso() {
@@ -295,7 +319,7 @@ function actualizarIndicadorProgreso() {
     const pagIzq = hojaActual === 1 ? 1 : (hojaActual - 1) * 2;
     const pagDer = hojaActual === 1 ? null : Math.min(pagIzq + 1, totalPaginas);
 
-    if (pagDer && pagDer !== pagIzq && pagIzq <= totalPaginas) {
+    if (pagDer !== null && pagIzq <= totalPaginas) {
         textoEl.textContent = `Hoja ${hojaActual} de ${totalHojas} · Págs. ${pagIzq}–${pagDer} de ${totalPaginas}`;
     } else if (pagIzq <= totalPaginas) {
         textoEl.textContent = `Hoja ${hojaActual} de ${totalHojas} · Pág. ${pagIzq} de ${totalPaginas}`;
@@ -305,11 +329,12 @@ function actualizarIndicadorProgreso() {
 }
 
 function abrirLibro() {
-    hojaActual = 1;
-    actualizarLibro3D();
+    cambiarHojaConBloqueo(1);
 }
 
 function cerrarLibro() {
+    clearTimeout(timerAnimacionHoja);
+    animandoHoja = false;
     hojaActual = 0;
     actualizarLibro3D();
 }
@@ -330,7 +355,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, 4000);
 
-btnSoplar.addEventListener('click', () => {
+    btnSoplar.addEventListener('click', () => {
         btnSoplar.disabled = true;
         clearInterval(intervaloConfeti);
 
@@ -374,15 +399,13 @@ btnSoplar.addEventListener('click', () => {
 
     document.getElementById('btn-next').addEventListener('click', () => {
         if (hojaActual < totalHojas) {
-            hojaActual++;
-            actualizarLibro3D();
+            cambiarHojaConBloqueo(hojaActual + 1);
         }
     });
 
     document.getElementById('btn-prev').addEventListener('click', () => {
         if (hojaActual > 0) {
-            hojaActual--;
-            actualizarLibro3D();
+            cambiarHojaConBloqueo(hojaActual - 1);
         }
     });
 
@@ -394,14 +417,12 @@ btnSoplar.addEventListener('click', () => {
         if (e.key === 'ArrowRight') {
             if (hojaActual < totalHojas) {
                 e.preventDefault();
-                hojaActual++;
-                actualizarLibro3D();
+                cambiarHojaConBloqueo(hojaActual + 1);
             }
         } else if (e.key === 'ArrowLeft') {
             if (hojaActual > 0) {
                 e.preventDefault();
-                hojaActual--;
-                actualizarLibro3D();
+                cambiarHojaConBloqueo(hojaActual - 1);
             }
         } else if (e.key === 'Escape') {
             if (hojaActual > 0) {
@@ -437,13 +458,11 @@ btnSoplar.addEventListener('click', () => {
                     if (hojaActual === totalHojas) {
                         cerrarLibro();
                     } else if (hojaActual < totalHojas) {
-                        hojaActual++;
-                        actualizarLibro3D();
+                        cambiarHojaConBloqueo(hojaActual + 1);
                     }
                 } else {
                     if (hojaActual > 0) {
-                        hojaActual--;
-                        actualizarLibro3D();
+                        cambiarHojaConBloqueo(hojaActual - 1);
                     }
                 }
             }
@@ -478,16 +497,20 @@ btnSoplar.addEventListener('click', () => {
                 audioTarta.muted = musicaSilenciada;
                 if (!musicaSilenciada && etapaActual === 'tarta') {
                     audioTarta.volume = VOLUMEN_TARTA;
+                    if (audioTarta.paused) audioTarta.play().catch(() => {});
                 }
             }
             if (audioLibro) {
                 audioLibro.muted = musicaSilenciada;
                 if (!musicaSilenciada && etapaActual === 'libro') {
                     audioLibro.volume = VOLUMEN_LIBRO;
+                    if (audioLibro.paused) audioLibro.play().catch(() => {});
                 }
             }
 
             btnSonido.textContent = musicaSilenciada ? '🔇' : '🔊';
+            btnSonido.setAttribute('aria-pressed', String(musicaSilenciada));
+            btnSonido.setAttribute('aria-label', musicaSilenciada ? 'Activar música' : 'Silenciar música');
         });
     }
 
@@ -588,4 +611,3 @@ function cambiarMusicaALibro() {
         iniciarLibro();
     }
 }
-

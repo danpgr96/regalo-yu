@@ -12,8 +12,22 @@
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
 <body>
+    <!-- Fondo atmosférico de cumpleaños (bokeh dorado + destellos estelares) -->
+    <div class="fondo-festivo" aria-hidden="true">
+        <div class="aurora-calida"></div>
+        <div class="bokeh-capa">
+            <span class="orbe orbe-1"></span>
+            <span class="orbe orbe-2"></span>
+            <span class="orbe orbe-3"></span>
+            <span class="orbe orbe-4"></span>
+            <span class="orbe orbe-5"></span>
+            <span class="orbe orbe-6"></span>
+        </div>
+        <div class="estrellas-capa"></div>
+    </div>
+
     <!-- Filtro SVG para suavizar el movimiento orgánico de la llama -->
-    <svg width="0" height="0" style="position: absolute; pointer-events: none;">
+    <svg width="0" height="0" style="position: absolute; pointer-events: none;" aria-hidden="true">
         <defs>
             <filter id="fuego-fluido">
                 <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur" />
@@ -34,9 +48,9 @@
             <p class="dedicatoria-tarta" id="dedicatoria-tarta">Cierra los ojos un segundo, respira y guarda un deseo en la llama...</p>
 
             <div class="escena-cumple">
-                <div class="lanzador izq" id="lanzador-izq" title="¡Lanzar confeti!">🎉</div>
+                <button type="button" class="lanzador izq" id="lanzador-izq" title="¡Lanzar confeti!" aria-label="Lanzar confeti a la izquierda">🎉</button>
 
-                <div class="birthday-cake">
+                <div class="birthday-cake" role="img" aria-label="Tarta de cumpleaños con una vela encendida">
                     <div class="plate"></div>
                     <div class="layer layer-bottom"></div>
                     <div class="layer layer-middle"></div>
@@ -51,17 +65,17 @@
                     </div>
                 </div>
 
-                <div class="lanzador der" id="lanzador-der" title="¡Lanzar confeti!">🎉</div>
+                <button type="button" class="lanzador der" id="lanzador-der" title="¡Lanzar confeti!" aria-label="Lanzar confeti a la derecha">🎉</button>
             </div>
 
-            <button id="btn-soplar">Pedir un deseo y soplar</button>
+            <button type="button" id="btn-soplar">Pedir un deseo y soplar</button>
         </section>
 
         <!-- SECCIÓN 2: LIBRO 3D -->
         <section id="seccion-libro" class="hidden">
             <div class="escena-libro">
-                <img src="img/rosa.png" alt="" class="rosa-cruzada rosa-izq">
-                <img src="img/rosa.png" alt="" class="rosa-cruzada rosa-der">
+                <img src="img/rosa.png" alt="" aria-hidden="true" class="rosa-cruzada rosa-izq">
+                <img src="img/rosa.png" alt="" aria-hidden="true" class="rosa-cruzada rosa-der">
 
                 <div class="libro-3d" id="libro-3d">
                     <!-- Las hojas se generan dinámicamente desde js/app.js -->
@@ -73,28 +87,27 @@
                     <span class="progreso-texto" id="progreso-texto"></span>
                     <span class="progreso-porcentaje" id="progreso-porcentaje">0%</span>
                 </div>
-                <div class="barra-progreso-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barra-progreso-track">
+                <div class="barra-progreso-track" role="progressbar" aria-label="Progreso de lectura del libro" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barra-progreso-track">
                     <div class="barra-progreso-fill" id="barra-progreso-fill"></div>
                 </div>
             </div>
 
             <div class="controles-libro" id="controles-portada">
-                <button class="btn-nav" id="btn-abrir-libro">Abrir Libro</button>
+                <button type="button" class="btn-nav" id="btn-abrir-libro">Abrir Libro</button>
             </div>
 
             <div class="controles-libro hidden" id="controles-paginas">
-                <button class="btn-nav" id="btn-prev">← Anterior</button>
-                <button class="btn-nav btn-secundario" id="btn-cerrar-libro">Cerrar Libro</button>
-                <button class="btn-nav" id="btn-next">Siguiente →</button>
+                <button type="button" class="btn-nav" id="btn-prev">← Anterior</button>
+                <button type="button" class="btn-nav btn-secundario" id="btn-cerrar-libro">Cerrar Libro</button>
+                <button type="button" class="btn-nav" id="btn-next">Siguiente →</button>
             </div>
-            
         </section>
     </div>
 
     <audio id="audio-tarta" src="audio/hp.mp3" preload="auto" loop></audio>
     <audio id="audio-libro" src="audio/snowman.mp3" preload="auto" loop></audio>
 
-    <button type="button" id="btn-sonido" class="btn-sonido" aria-label="Silenciar o activar música">
+    <button type="button" id="btn-sonido" class="btn-sonido" aria-label="Silenciar música" aria-pressed="false">
         🔊
     </button>
 
